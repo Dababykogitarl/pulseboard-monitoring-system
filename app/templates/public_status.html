@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ monitor.name }} Public Status</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>{{ monitor.name }} Status Page</h1>
+
+        <p><strong>URL:</strong> {{ monitor.url }}</p>
+        <p><strong>Uptime:</strong> {{ uptime }}%</p>
+        <p>
+            <strong>Status:</strong>
+            <span class="status-badge status-{{ monitor.status }}">
+                {{ monitor.status }}
+            </span>
+        </p>
+
+        <h2>Latest Checks</h2>
+
+        <table>
+            <tr>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Status Code</th>
+                <th>Response Time</th>
+                <th>Error</th>
+            </tr>
+
+            {% for check in checks %}
+            <tr>
+                <td>{{ check.checked_at }}</td>
+                <td>
+                    <span class="status-badge status-{{ check.status }}">
+                        {{ check.status }}
+                    </span>
+                </td>
+                <td>{{ check.status_code }}</td>
+                <td>{{ check.response_time }}</td>
+                <td>{{ check.error_message or "-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+        <a href="/">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

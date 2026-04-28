@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ monitor.name }} Details</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ monitor.name }}</h1>
+
+        <p><strong>URL:</strong> {{ monitor.url }}</p>
+        <p><strong>Uptime:</strong> {{ uptime }}%</p>
+        <p>
+            <strong>Status:</strong>
+            <span class="status-badge status-{{ monitor.status }}">
+                {{ monitor.status }}
+            </span>
+        </p>
+
+        <h2>Response Time Trend</h2>
+        <div class="chart-card">
+            <canvas id="responseChart"></canvas>
+        </div>
+
+        <h2>Recent Checks</h2>
+
+        <table>
+            <tr>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Status Code</th>
+                <th>Response Time</th>
+                <th>Error</th>
+            </tr>
+
+            {% for check in checks %}
+            <tr>
+                <td>{{ check.checked_at }}</td>
+                <td>
+                    <span class="status-badge status-{{ check.status }}">
+                        {{ check.status }}
+                    </span>
+                </td>
+                <td>{{ check.status_code }}</td>
+                <td>{{ check.response_time }}</td>
+                <td>{{ check.error_message or "-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+        <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <script>
+        const labels = JSON.parse('{{ chart_labels | tojson }}');
+        const values = JSON.parse('{{ chart_values | tojson }}');
+
+        const ctx = document.getElementById('responseChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Response Time (ms)',
+                    data: values,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#2563eb'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Milliseconds'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

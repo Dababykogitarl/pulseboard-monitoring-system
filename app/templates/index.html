@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PulseBoard Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PulseBoard Monitoring Dashboard</h1>
+        <p style="color:#666;">Real-time API & Website Monitoring System</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">Total: {{ total }}</div>
+            <div class="stat-card up">UP: {{ up }}</div>
+            <div class="stat-card down">DOWN: {{ down }}</div>
+            <div class="stat-card slow">SLOW: {{ slow }}</div>
+        </div>
+
+        <form method="post" action="/add-monitor" class="form-card">
+            <input type="text" name="name" placeholder="Project name" required>
+            <input type="text" name="url" placeholder="https://example.com" required>
+            <input type="text" name="expected_keyword" placeholder="Expected keyword (optional)">
+            <input type="number" name="check_interval" value="60" required>
+            <button type="submit">Add Monitor</button>
+        </form>
+
+        <div class="monitor-grid">
+            {% for item in monitors %}
+            {% set monitor = item.monitor %}
+            {% set uptime = item.uptime %}
+
+            <div class="monitor-card">
+                <h2>{{ monitor.name }}</h2>
+                <p class="url">{{ monitor.url }}</p>
+                <p><strong>Uptime:</strong> {{ uptime }}%</p>
+                <p>
+                    Status:
+                    <span class="status-badge status-{{ monitor.status }}">
+                        {{ monitor.status }}
+                    </span>
+                </p>
+
+                <div class="card-actions">
+                    <a href="/monitor/{{ monitor.id }}" class="btn btn-primary">View Details</a>
+                    <a href="/status/{{ monitor.id }}" class="btn btn-secondary">Public Page</a>
+
+                    {% if monitor.is_active %}
+                    <form method="post" action="/pause-monitor/{{ monitor.id }}" style="display:inline;">
+                        <button type="submit" class="btn btn-warning">Pause</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="/resume-monitor/{{ monitor.id }}" style="display:inline;">
+                        <button type="submit" class="btn btn-success">Resume</button>
+                    </form>
+                    {% endif %}
+
+                    <form method="post" action="/delete-monitor/{{ monitor.id }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
